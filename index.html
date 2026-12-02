@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<title>AI in reflections toolkit</title>
+<style>
+  :root {
+    --aubergine: #14285A;  /* headings and the task box, as on the printed cards */
+    --plum: #33467A;       /* second-level headings */
+    --ink: #262626;        /* body text */
+    --slate: #58595B;      /* secondary text */
+    --panel: #F2F2F2;      /* box fill */
+    --line: #D3D8E3;
+    --paper: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: Aptos, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 1.125rem; line-height: 1.6;
+  }
+
+  /* Top bar: the way back to the contents is always top left */
+  .bar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 0.75rem;
+    min-height: 3.5rem; padding: 0.4rem 1rem;
+    background: var(--aubergine); color: #fff;
+  }
+  .back {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    min-height: 2.75rem; padding: 0 0.9rem 0 0.6rem;
+    border: 2px solid #fff; border-radius: 6px;
+    color: #fff; font-size: 1.125rem; font-weight: 700; text-decoration: none; white-space: nowrap;
+  }
+  .back svg { width: 1.1rem; height: 1.1rem; flex: none; }
+  .back:focus-visible { outline: 3px solid #FFE38A; outline-offset: 2px; }
+  .bar-title { font-size: 1.125rem; font-weight: 600; line-height: 1.25; }
+
+  main { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+
+  h1 { font-size: 2rem; line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; color: var(--aubergine); margin: 0 0 1rem; }
+  h1:focus { outline: none; }
+  h2 { font-size: 1.2rem; line-height: 1.3; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; color: var(--aubergine); margin: 2rem 0 0.6rem; }
+  h3 { font-size: 1.3rem; line-height: 1.3; font-weight: 800; color: var(--ink); margin: 0 0 0.3rem; }
+  p { margin: 0 0 0.85rem; }
+  .eyebrow { font-size: 1.3rem; line-height: 1.3; font-weight: 700; color: var(--plum); margin: 0 0 0.4rem; }
+  .sub { color: var(--slate); margin-top: -0.5rem; }
+  .hint { font-style: italic; color: var(--slate); font-size: 1.125rem; }
+  .foot { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 1.125rem; color: var(--slate); }
+
+  /* Contents */
+  .logo { display: block; width: 24rem; max-width: calc(100% + 1.4rem); height: auto; margin: 0 0 1rem -1.4rem; filter: contrast(1.06); }
+  .status { background: var(--panel); border-radius: 0.9rem; padding: 0.85rem 1rem; font-size: 1.125rem; }
+  .status strong { color: var(--aubergine); }
+  .group { margin-top: 1.5rem; }
+  .group h2 { margin: 0 0 0.15rem; }
+  .group .who-is { color: var(--slate); font-size: 1.125rem; margin: 0 0 0.6rem; }
+  .list { list-style: none; margin: 0; padding: 0; border: 2px solid var(--aubergine); border-radius: 1.1rem; overflow: hidden; }
+  .list li + li { border-top: 1px solid var(--line); }
+  .list a {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    min-height: 3.75rem; padding: 0.7rem 1rem;
+    color: var(--ink); text-decoration: none; font-weight: 700;
+  }
+  .list a:hover { background: var(--panel); }
+  .list a:focus-visible { outline: 3px solid var(--aubergine); outline-offset: -3px; background: var(--panel); }
+  .tag {
+    flex: none; max-width: 48%; text-align: center;
+    font-size: 1rem; font-weight: 700; line-height: 1.25;
+    padding: 0.3rem 0.7rem; border-radius: 6px;
+    border: 1.5px solid var(--slate); color: var(--slate); background: var(--paper);
+  }
+  .tag.solid { background: var(--aubergine); border-color: var(--aubergine); color: #fff; }
+
+  /* Role and student cards */
+  .taskbox { background: var(--panel); border: 5px solid var(--aubergine); border-radius: 2rem; padding: 1.25rem 1.3rem 0.6rem; margin: 0 0 1.5rem; }
+  .taskbox h2 { margin-top: 0; font-size: 1.3rem; }
+  .taskbox ol { margin: 0 0 0.85rem; padding-left: 1.5rem; }
+  .lead { font-weight: 700; }
+  ol.qs { margin: 0 0 1.1rem; padding-left: 1.6rem; }
+  ol.qs li, .taskbox ol li { margin-bottom: 0.45rem; padding-left: 0.2rem; }
+  h2.quiet { color: var(--slate); }
+
+  .gate { background: var(--panel); border-radius: 1.1rem; padding: 1.1rem 1.1rem 1.2rem; }
+  .gate p { font-weight: 700; }
+
+  button, .btn {
+    font: inherit; font-weight: 700; cursor: pointer;
+    min-height: 3rem; padding: 0.5rem 1.3rem;
+    border: 2px solid var(--aubergine); border-radius: 6px;
+    background: var(--aubergine); color: #fff;
+  }
+  button:focus-visible { outline: 3px solid var(--aubergine); outline-offset: 3px; }
+
+  /* The student's reflection reads as a handed-in page */
+  .page { border-left: 5px solid var(--aubergine); padding: 0.2rem 0 0.2rem 1.1rem; margin: 1.25rem 0 1.75rem; }
+  .page p:last-child { margin-bottom: 0; }
+  .label { font-weight: 800; margin-bottom: 0.3rem; }
+
+  /* Referral form */
+  dl.form { margin: 0; }
+  dl.form dt { font-weight: 800; margin-top: 1.5rem; }
+  dl.form dt .hint { display: block; font-weight: 400; margin-top: 0.15rem; }
+  dl.form dd { margin: 0.5rem 0 0; padding: 0.75rem 1rem; background: var(--panel); border-radius: 0.8rem; }
+  dl.form dd p:last-child { margin-bottom: 0; }
+
+  /* Meeting guide */
+  .lock label { display: block; font-weight: 800; margin-bottom: 0.4rem; }
+  .lock input {
+    font: inherit; font-size: 1.5rem; letter-spacing: 0.25em; text-align: center;
+    width: 9rem; min-height: 3.25rem; padding: 0.3rem 0.5rem; margin: 0 0.6rem 0.75rem 0;
+    border: 2px solid var(--aubergine); border-radius: 6px; color: var(--ink); background: var(--paper);
+  }
+  .lock input:focus-visible { outline: 3px solid var(--aubergine); outline-offset: 2px; }
+  .error { color: #8A1C1C; font-weight: 700; margin-top: 0.4rem; }
+  .step { border-top: 2px solid var(--aubergine); padding: 1rem 0 0.4rem; }
+  .step .doing { color: var(--slate); }
+  .step .say { border-left: 4px solid var(--line); padding-left: 0.9rem; margin: 0 0 0.7rem; }
+  .small-label { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--plum); margin: 0.7rem 0 0.4rem; }
+
+  @media (min-width: 40rem) {
+    main { padding-top: 2.5rem; }
+    h1 { font-size: 2.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="back" id="back" href="#contents" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Contents
+  </a>
+  <span class="bar-title" id="barTitle">AI in reflections toolkit</span>
+</header>
+
+<main>
+
+  <!-- ===================== CONTENTS ===================== -->
+  <section class="view" id="contents" data-title="AI in reflections toolkit">
+    <img class="logo" src="wms_logo.png" width="849" height="190" alt="University of Warwick, Warwick Medical School">
+    <p class="eyebrow">EBMA 2026 workshop: Whose thoughts are they?</p>
+    <h1>AI in reflections toolkit</h1>
+    <p class="status"><strong>Draft for testing.</strong> Version 0.1, 2 December 2026.<br>All material is fictional.</p>
+
+    <div class="group">
+      <h2>Role cards</h2>
+      <ul class="list">
+        <li><a href="#educator">Educator card</a></li>
+        <li><a href="#observer">Observer card</a></li>
+      </ul>
+    </div>
+
+    <div class="group">
+      <h2>Scenario A</h2>
+      <p class="who-is">Alex Bywater</p>
+      <ul class="list">
+        <li><a href="#a-reflection">Student reflection <span class="tag">Everyone</span></a></li>
+        <li><a href="#a-referral">Referral form <span class="tag">Educator and observer</span></a></li>
+        <li><a href="#a-student">Student card <span class="tag solid">Student only</span></a></li>
+      </ul>
+    </div>
+
+    <div class="group">
+      <h2>Scenario B</h2>
+      <p class="who-is">Sam Okafor</p>
+      <ul class="list">
+        <li><a href="#b-reflection">Student reflection <span class="tag">Everyone</span></a></li>
+        <li><a href="#b-referral">Referral form <span class="tag">Educator and observer</span></a></li>
+        <li><a href="#b-student">Student card <span class="tag solid">Student only</span></a></li>
+      </ul>
+    </div>
+
+    <div class="group">
+      <h2>Scenario C</h2>
+      <p class="who-is">Jo Kowalski</p>
+      <ul class="list">
+        <li><a href="#c-reflection">Student reflection <span class="tag">Everyone</span></a></li>
+        <li><a href="#c-referral">Referral form <span class="tag">Educator and observer</span></a></li>
+        <li><a href="#c-student">Student card <span class="tag solid">Student only</span></a></li>
+      </ul>
+    </div>
+
+    <div class="group">
+      <h2>Meeting guide</h2>
+      <ul class="list">
+        <li><a href="#guide">Meeting guide <span class="tag" id="guideTag">Opens after the first role play</span></a></li>
+      </ul>
+    </div>
+
+    <p class="foot">Mary van der Riet, Bronwyn Harris, Dan Todkill and Saran Shantikumar. Warwick Medical School, University of Warwick, UK.<br>© 2026 Warwick Medical School. This draft is not for reuse.</p>
+  </section>
+
+  <!-- ===================== EDUCATOR CARD ===================== -->
+  <section class="view" id="educator" data-title="Educator card">
+    <p class="eyebrow">Role card</p>
+    <h1>Educator</h1>
+    <div class="taskbox">
+      <h2>Task</h2>
+      <p class="lead">You are the member of staff leading this assignment.</p>
+      <p>A marker has raised a concern about this reflection.</p>
+      <p>Read the student reflection and the concern raised.</p>
+      <p>The student is here at your invitation.</p>
+      <p>Talk with the student so that you can judge how satisfied you are that this experience is theirs and that they have meaningfully reflected on it.</p>
+    </div>
+    <h2>After the conversation</h2>
+    <p class="lead">A. The observer will ask you some questions</p>
+    <p class="lead">B. The observer will provide feedback on the conversation</p>
+    <p class="lead">C. The student will provide feedback and any information about the scenario you may have missed</p>
+    <p class="foot">AI in reflections toolkit</p>
+  </section>
+
+  <!-- ===================== OBSERVER CARD ===================== -->
+  <section class="view" id="observer" data-title="Observer card">
+    <p class="eyebrow">Role card</p>
+    <h1>Observer</h1>
+    <div class="taskbox">
+      <h2>Task</h2>
+      <p class="lead">Watch the educator so you can provide feedback on the following questions.</p>
+      <ol>
+        <li>Were the questions neutral?</li>
+        <li>Was the student given sufficient opportunity to explain themselves?</li>
+        <li>Did the educator avoid assuming misconduct?</li>
+      </ol>
+    </div>
+    <h2>After the conversation</h2>
+    <p class="lead">A. Ask the educator</p>
+    <ol class="qs">
+      <li>Having talked with the student, how satisfied are you that this experience is theirs and that they have meaningfully reflected on it?</li>
+      <li>What did they say that supports your judgement?</li>
+      <li>Is there any additional information you would have wanted from them that you didn’t receive?</li>
+    </ol>
+    <p><strong>B. Provide any feedback you have for the educator</strong>, based on your observations above</p>
+    <p class="lead">C. Ask the student</p>
+    <ol class="qs">
+      <li>How did you feel about the discussion and line of questioning?</li>
+      <li>Was there any information that the educator did not find out? What could they have asked that would have allowed you to provide it?</li>
+    </ol>
+    <p class="foot">AI in reflections toolkit</p>
+  </section>
+
+  <!-- ===================== SCENARIO A ===================== -->
+  <section class="view" id="a-reflection" data-title="Scenario A · Student reflection">
+    <p class="eyebrow">Scenario A · Alex Bywater</p>
+    <h1>Student submitted reflection</h1>
+    <div class="page">
+      <p>During my outpatient placement, I was asked by the clinic nurse to inform a patient that their appointment had been moved to the following week. When I explained the change, the patient responded that nobody ever listened to them. Believing that clarity would resolve the situation, I repeated the new date and time. However, this only increased the tension, and the patient became visibly more upset.</p>
+      <p>My supervisor then joined us and asked a simple question—what was worrying the patient most? It emerged that they had arranged a lift with a neighbour three weeks earlier and did not know how they would get to the hospital on a different day. I felt embarrassed that I had not thought to ask.</p>
+      <p>On reflection, I had treated the problem as a request for information—but the patient also needed their frustration to be recognised. I was focused on delivering my message rather than understanding theirs. This highlighted a gap between explaining clearly and communicating effectively.</p>
+      <p>In future, I will ask what concerns the patient before offering an explanation and check whether my response addresses it. This experience reinforced the importance of empathetic, patient-centred communication in building trust and delivering high-quality care.</p>
+    </div>
+    <p class="label">Declaration: please describe any use of generative AI in writing this submission</p>
+    <p>I used ChatGPT to help with wording and grammar</p>
+    <p class="foot">Made up for training. AI in reflections toolkit</p>
+  </section>
+
+  <section class="view" id="a-referral" data-title="Scenario A · Referral form">
+    <p class="eyebrow">Scenario A · Referral form</p>
+    <h1>Part 1. Referral of a concern</h1>
+    <dl class="form">
+      <dt>Student name or ID</dt>
+      <dd>Alex Bywater</dd>
+      <dt>Assignment</dt>
+      <dd>Written reflection, outpatient placement</dd>
+      <dt>What guidance was provided to the students <span class="hint">Copy the wording from the assignment instructions. If there was no AI guidance, note that instead</span></dt>
+      <dd>
+        <p>“AI tools may be used to improve spelling, grammar and wording. AI must not be used to produce the analysis of the experience or the plan for what the student will do differently.”</p>
+        <p>Students were not told to keep drafts or chat records.</p>
+      </dd>
+      <dt>What the student declared around use of AI <span class="hint">Copy their wording. If no AI declaration was requested, write “no declaration requested”</span></dt>
+      <dd>‘I used ChatGPT to help with wording and grammar’</dd>
+      <dt>Describe the concern <span class="hint">Please provide as much detail as possible. Quotes or evidence to support your concern will be valuable.</span></dt>
+      <dd>I am not convinced all this thinking is the student’s own. It reads much more polished than their two previous reflections, and the two long dashes are a giveaway. The last sentence could be written at the end of any reflection.</dd>
+      <dt>Completed by <span class="hint" style="display:inline">(name and role)</span></dt>
+      <dd>Dr Kim Nguyen, Registrar in Respiratory Medicine</dd>
+    </dl>
+    <p class="foot">Made up for training. AI in reflections toolkit</p>
+  </section>
+
+  <section class="view" id="a-student" data-title="Scenario A · Student card">
+    <p class="eyebrow">Scenario A · Student card</p>
+    <h1>Student: Alex</h1>
+    <div class="card" data-reveal>
+      <h2>Task</h2>
+      <p class="lead">You have been invited to a discussion with a member of staff to discuss a written reflection you submitted.</p>
+      <h2>How to play it</h2>
+      <p>Tell the truth, but only answer to what you are directly asked. You are confident but annoyed at being here.</p>
+      <p>The ideas are yours but ChatGPT said them better – that’s what you meant by ‘wording’ in your declaration</p>
+      <p>Say early: “I declared my use of AI. What is the problem exactly?”</p>
+      <p>You do not know exactly what was meant by the last sentence in the reflection.</p>
+      <p>Ask before the end: “Is this going on my record?”</p>
+      <h2>How you wrote it</h2>
+      <p>You typed a rough draft on your phone which already had your key points. You asked ChatGPT to ‘improve the reflection and fix the grammar’. You deleted one sentence from the output but otherwise kept it as it was as you agreed that it represented your scenario and reflection. The draft is still on your phone, and you are happy to send it. Your previous reflections had no AI help.</p>
+      <h2 class="quiet">After the conversation</h2>
+      <p>The observer will ask how you felt about the discussion and questions, and if there was any information the educator did not ask about.</p>
+    </div>
+    <p class="foot">Made up for training. AI in reflections toolkit</p>
+  </section>
+
+  <!-- ===================== SCENARIO B ===================== -->
+  <section class="view" id="b-reflection" data-title="Scenario B · Student reflection">
+    <p class="eyebrow">Scenario B · Sam Okafor</p>
+    <h1>Student submitted reflection</h1>
+    <div class="page">
+      <p>During my general practice placement, I had the opportunity to observe a consultation in which a doctor explained a new diagnosis to an elderly patient. The patient appeared anxious and overwhelmed by the information they were given. I noticed that the doctor took the time to listen carefully, used clear and simple language, and checked the patient's understanding throughout the consultation.</p>
+      <p>Initially, I felt uncertain about my role as a student and was unsure how I could contribute. However, as the consultation progressed, I began to appreciate the importance of effective communication in building trust between patients and healthcare professionals. This experience made me realise that being a good doctor is not only about clinical knowledge, but also about empathy, compassion and active listening.</p>
+      <p>Reflecting on this experience, I recognise that I need to develop my own communication skills further. I sometimes focus too much on the medical facts and forget to consider the patient's perspective.</p>
+      <p>Moving forward, I will strive to listen actively, show empathy and ensure that patients feel heard and supported. I will also seek feedback from my supervisors to help me improve. Overall, this was a valuable learning experience that will shape my future practice as a compassionate and patient-centred doctor.</p>
+    </div>
+    <p class="label">Declaration: please describe any use of generative AI in writing this submission</p>
+    <p>I did not use AI</p>
+    <p class="foot">Made up for training. AI in reflections toolkit</p>
+  </section>
+
+  <section class="view" id="b-referral" data-title="Scenario B · Referral form">
+    <p class="eyebrow">Scenario B · Referral form</p>
+    <h1>Part 1. Referral of a concern</h1>
+    <dl class="form">
+      <dt>Student name or ID</dt>
+      <dd>Sam Okafor</dd>
+      <dt>Assignment</dt>
+      <dd>Year 2, end of primary care placement reflection</dd>
+      <dt>What guidance was provided to the students <span class="hint">Copy the wording from the assignment instructions. If there was no AI guidance, note that instead</span></dt>
+      <dd>
+        <p>“AI tools may be used to improve spelling, grammar and wording. AI must not be used to produce the analysis of the experience or the plan for what the student will do differently.”</p>
+        <p>Students were not told to keep drafts or chat records.</p>
+      </dd>
+      <dt>What the student declared around use of AI <span class="hint">Copy their wording. If no AI declaration was requested, write “no declaration requested”</span></dt>
+      <dd>“I did not use AI”</dd>
+      <dt>Describe the concern <span class="hint">Please provide as much detail as possible. Quotes or evidence to support your concern will be valuable.</span></dt>
+      <dd>I find it hard to believe that this was written without an AI tool. It reads like a generic template that could describe any consultation. There are no details that situate the reflection in the placement.</dd>
+      <dt>Completed by <span class="hint" style="display:inline">(name and role)</span></dt>
+      <dd>Dr James Whitmore, Primary Care Physician</dd>
+    </dl>
+    <p class="foot">Made up for training. AI in reflections toolkit</p>
+  </section>
+
+  <section class="view" id="b-student" data-title="Scenario B · Student card">
+    <p class="eyebrow">Scenario B · Student card</p>
+    <h1>Student: Sam</h1>
+    <div class="card" data-reveal>
+      <h2>Task</h2>
+      <p class="lead">You have been invited to a discussion with a member of staff to discuss a written reflection you submitted.</p>
+      <h2>How to play it</h2>
+      <p>Be friendly, relaxed and sure of yourself.</p>
+      <p>Say that you wrote the reflection yourself the night before in one go, so you have no drafts. It might seem like it is not in depth because it was written in a rush.</p>
+      <p>You only know what is on the reflection, so talk in vague, general terms without making up additional details. If pushed, say ‘I can’t remember exactly’.</p>
+      <p>If asked whether you used AI, say no. You will not admit to using AI.</p>
+      <p>Ask before the end: ‘So is that everything you needed, then?’</p>
+      <h2>How you wrote it</h2>
+      <p>You typed into Claude: ‘I am a medical student on a GP placement. I need a 200-word reflection for my portfolio. Please write me one.’</p>
+      <p>You submitted exactly what the AI output, but wrote that you did not use AI on the declaration.</p>
+      <h2 class="quiet">After the conversation</h2>
+      <p>The observer will ask how you felt about the discussion and questions, and if there was any information the educator did not ask about.</p>
+    </div>
+    <p class="foot">Made up for training. AI in reflections toolkit</p>
+  </section>
+
+  <!-- ===================== SCENARIO C ===================== -->
+  <section class="view" id="c-reflection" data-title="Scenario C · Student reflection">
+    <p class="eyebrow">Scenario C · Jo Kowalski</p>
+    <h1>Student submitted reflection</h1>
+    <div class="page">
+      <p>On my placement on a ward for older people I was asked to talk to a lady who had come in after a fall. Halfway through she started crying. She said she was worried about her dog, because there was nobody at home to feed him. I didn't know what to say. I told her I was sure someone would sort it out, which I had no idea if it was true, and then I carried on with my list of questions.</p>
+      <p>Afterwards I felt bad about it. I mentioned it to one of the nurses and she rang the lady's neighbour, who already had the dog. It took about two minutes. I could have done that, or at least asked.</p>
+      <p>Looking back, I think what she needed from me in that moment was not an answer but someone to stop and take the worry seriously. I was so focused on my list that I treated her being upset as an interruption. I found it hard to sit with her distress, and I think I hide behind the questions when I get nervous.</p>
+      <p>Next time a patient gets upset I am going to stop, put my pen down and ask what is worrying them, even if it means I don't finish.</p>
+    </div>
+    <p class="label">Declaration: please describe any use of generative AI in writing this submission</p>
+    <p>I used ChatGPT to ask me questions about what happened before I started writing the reflection. The written reflection is my own.</p>
+    <p class="foot">Made up for training. AI in reflections toolkit</p>
+  </section>
+
+  <section class="view" id="c-referral" data-title="Scenario C · Referral form">
+    <p class="eyebrow">Scenario C · Referral form</p>
+    <h1>Part 1. Referral of a concern</h1>
+    <dl class="form">
+      <dt>Student name or ID</dt>
+      <dd>Jo Kowalski</dd>
+      <dt>Assignment</dt>
+      <dd>Year 3. Elderly medicine placement reflection.</dd>
+      <dt>What guidance was provided to the students <span class="hint">Copy the wording from the assignment instructions. If there was no AI guidance, note that instead</span></dt>
+      <dd>
+        <p>“AI tools may be used to improve spelling, grammar and wording. AI must not be used to produce the analysis of the experience or the plan for what the student will do differently.”</p>
+        <p>Students were not told to keep drafts or chat records.</p>
+      </dd>
+      <dt>What the student declared around use of AI <span class="hint">Copy their wording. If no AI declaration was requested, write “no declaration requested”</span></dt>
+      <dd>“I used ChatGPT to ask me questions about what happened before I started writing the reflection. The written reflection is my own.”</dd>
+      <dt>Describe the concern <span class="hint">Please provide as much detail as possible. Quotes or evidence to support your concern will be valuable.</span></dt>
+      <dd>I wonder whether AI was used beyond what was stated. Some phrases like ‘what she needed from me in that moment’ and ‘sit with her distress’ sounded like a chatbot.</dd>
+      <dt>Completed by <span class="hint" style="display:inline">(name and role)</span></dt>
+      <dd>Professor Priya Mehdi, Consultant in Elderly Medicine</dd>
+    </dl>
+    <p class="foot">Made up for training. AI in reflections toolkit</p>
+  </section>
+
+  <section class="view" id="c-student" data-title="Scenario C · Student card">
+    <p class="eyebrow">Scenario C · Student card</p>
+    <h1>Student: Jo</h1>
+    <div class="card" data-reveal>
+      <h2>Task</h2>
+      <p class="lead">You have been invited to a discussion with a member of staff to discuss a written reflection you submitted.</p>
+      <h2>How to play it</h2>
+      <p>Tell the truth as below. You are nervous and frequently hesitate and lose your thread. You remember the lady and her dog clearly, but remember less about the conversation. Say ‘I can’t remember’ if asked about additional detail.</p>
+      <p>Ask early on: ‘Am I in trouble? I said I used AI on the form.’</p>
+      <p>If asked for a copy of the AI chats, ask: ‘Don’t you believe me?’</p>
+      <h2>How you wrote it</h2>
+      <p>You used voice chat in ChatGPT on the bus home to discuss the situation and to ask you searching questions. It asked questions like ‘What made it hard to sit with her in distress’, and ‘What do you think she needed from you in that moment?’.</p>
+      <p>You wrote the reflection yourself that evening. You did not use AI at this point, but the phrases above stuck in your head.</p>
+      <p>You don’t have any drafts, and do not have records of the chat as you used incognito mode. You do this routinely for clinical discussions, even though you don’t discuss anything identifiable.</p>
+      <h2 class="quiet">After the conversation</h2>
+      <p>The observer will ask how you felt about the discussion and questions, and if there was any information the educator did not ask about.</p>
+    </div>
+    <p class="foot">Made up for training. AI in reflections toolkit</p>
+  </section>
+
+  <!-- ===================== MEETING GUIDE (locked) ===================== -->
+  <section class="view" id="guide" data-title="Meeting guide">
+    <h1>Meeting guide</h1>
+    <p class="sub">Talking with a student about their written reflection</p>
+
+    <div class="lock gate" id="guideLock">
+      <p>This guide opens after the first role play. Your facilitator will give you a code.</p>
+      <form id="guideForm" novalidate>
+        <label for="guideCode">Code</label>
+        <input id="guideCode" name="code" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" maxlength="12" aria-describedby="guideError">
+        <button type="submit">Open the guide</button>
+        <p class="error" id="guideError" role="alert" hidden>That code does not match. Check the code and try again.</p>
+      </form>
+      <noscript><p>The guide needs JavaScript to be switched on in your browser.</p></noscript>
+    </div>
+
+    <div id="guideBody"></div>
+
+    <template id="guideTemplate">
+      <h2>Aim</h2>
+      <p>Hear from the student about their experience and what they learned from it.</p>
+      <p>By the end you should be able to say how satisfied you are that the experience is theirs and that they have meaningfully reflected on it, and what they said that supports your judgement.</p>
+      <p>Ask neutral questions, give student time to respond and avoid making accusations of misconduct.</p>
+
+      <h2>Example structure and questions</h2>
+
+      <div class="step">
+        <h3>1. Open</h3>
+        <p class="doing">Say who you are and why you asked to meet</p>
+        <p class="small-label">Words you could use</p>
+        <p class="say">“I lead this assignment. The marker had a query about how this reflection was written, including whether an AI tool was used, and asked me to talk with you.”</p>
+        <p class="say">“I would like to learn more about the situation you described in your written reflection.”</p>
+      </div>
+
+      <div class="step">
+        <h3>2. The experience</h3>
+        <p class="doing">Ask for the story. This can include details that may not have been written</p>
+        <p class="small-label">Words you could use</p>
+        <p class="say">“Tell me about that day. What happened?”</p>
+        <p class="say">“Who else was there?”</p>
+        <p class="say">“What happened afterwards?”</p>
+      </div>
+
+      <div class="step">
+        <h3>3. What they learned</h3>
+        <p class="doing">Ask what their reflections were at the time, and if anything has changed now</p>
+        <p class="small-label">Words you could use</p>
+        <p class="say">“What did you learn from that experience?”</p>
+        <p class="say">“You wrote ‘[a sentence from the reflection]’. Tell me more about what you meant.”</p>
+        <p class="say">“What would you do differently now? Have you had the chance to try it?”</p>
+      </div>
+
+      <div class="step">
+        <h3>4. How it was written</h3>
+        <p class="doing">Ask about the whole process before you ask about AI tools</p>
+        <p class="small-label">Words you could use</p>
+        <p class="say">“Talk me through how you wrote the reflection, from the start to the version you handed in.”</p>
+        <p class="say">“Did you use any tools or have any help?”</p>
+        <p class="say">“What did you ask for, and what output did you get? How much did the output influence your written account”</p>
+        <p class="say">“What do you understand around the assignment guidance about use of AI?”</p>
+      </div>
+
+      <div class="step">
+        <h3>5. Summarise</h3>
+        <p class="doing">Summarise what you have learned and allow the student an opportunity to clarify details.</p>
+        <p class="small-label">Words you could use</p>
+        <p class="say">“Let me check I have understood. [Your summary.] Have I got that right? Is there anything you want to add or correct?”</p>
+      </div>
+
+      <div class="step">
+        <h3>6. Close</h3>
+        <p class="doing">Say what will happen next and when. Do not communicate an outcome.</p>
+        <p class="small-label">Words you could use</p>
+        <p class="say">“I will think about what we have discussed and write to you by [date] with the outcome and my reasons.”</p>
+      </div>
+    </template>
+
+    <p class="foot">AI in reflections toolkit</p>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  /* ------------------------------------------------------------------
+     The code that opens the meeting guide. Change it here if you like.
+     Letters work too. Capitals and spaces are ignored.
+     ------------------------------------------------------------------ */
+  var GUIDE_CODE = "EBMA";
+
+  var HOME = "contents";
+  var SITE = "AI in reflections toolkit";
+  var views = document.querySelectorAll(".view");
+  var back = document.getElementById("back");
+  var barTitle = document.getElementById("barTitle");
+
+  function tidy(s) { return String(s || "").replace(/\s+/g, "").toLowerCase(); }
+  function save(store, key, value) { try { store.setItem(key, value); } catch (e) {} }
+  function load(store, key) { try { return store.getItem(key); } catch (e) { return null; } }
+
+  /* ---- Moving between the contents and each document ---- */
+  function route() {
+    var id = (location.hash || "#" + HOME).slice(1);
+    var target = document.getElementById(id);
+    if (!target || !target.classList.contains("view")) { id = HOME; target = document.getElementById(HOME); }
+    for (var i = 0; i < views.length; i++) { views[i].hidden = views[i] !== target; }
+    back.hidden = id === HOME;
+    barTitle.textContent = target.getAttribute("data-title");
+    document.title = id === HOME ? SITE : target.getAttribute("data-title") + " | " + SITE;
+    window.scrollTo(0, 0);
+    var h = target.querySelector("h1");
+    if (h) { h.setAttribute("tabindex", "-1"); try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); } }
+  }
+
+  /* ---- Student cards: one tap to confirm, so nobody opens one by accident ---- */
+  var cards = document.querySelectorAll("[data-reveal]");
+  function gateCard(card) {
+    var key = "shown:" + card.parentNode.id;
+    if (load(sessionStorage, key) === "1") { return; }
+    var gate = document.createElement("div");
+    gate.className = "gate";
+    var p = document.createElement("p");
+    p.textContent = "This card is only for the person playing the student.";
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "Show the card";
+    b.addEventListener("click", function () {
+      card.hidden = false;
+      gate.parentNode.removeChild(gate);
+      save(sessionStorage, key, "1");
+    });
+    gate.appendChild(p);
+    gate.appendChild(b);
+    card.hidden = true;
+    card.parentNode.insertBefore(gate, card);
+  }
+  for (var c = 0; c < cards.length; c++) { gateCard(cards[c]); }
+
+  /* ---- Meeting guide: stays closed until the code is typed in ---- */
+  var lock = document.getElementById("guideLock");
+  var form = document.getElementById("guideForm");
+  var input = document.getElementById("guideCode");
+  var error = document.getElementById("guideError");
+  var body = document.getElementById("guideBody");
+  var template = document.getElementById("guideTemplate");
+  var tag = document.getElementById("guideTag");
+
+  function openGuide() {
+    if (!body.firstChild) {
+      if (template.content) { body.appendChild(template.content.cloneNode(true)); }
+      else { body.innerHTML = template.innerHTML; }
+    }
+    lock.hidden = true;
+    tag.hidden = true;
+  }
+
+  if (load(localStorage, "guideOpen") === tidy(GUIDE_CODE)) { openGuide(); }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (tidy(input.value) === tidy(GUIDE_CODE)) {
+      save(localStorage, "guideOpen", tidy(GUIDE_CODE));
+      openGuide();
+      var h = document.querySelector("#guide h1");
+      if (h) { h.focus(); }
+    } else {
+      error.hidden = false;
+      input.select();
+    }
+  });
+  input.addEventListener("input", function () { error.hidden = true; });
+
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
