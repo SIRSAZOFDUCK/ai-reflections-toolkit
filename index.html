@@ -78,6 +78,9 @@
     padding: 0.3rem 0.7rem; border-radius: 6px;
     border: 1.5px solid var(--slate); color: var(--slate); background: var(--paper);
   }
+  .list a.cta, .list a.cta:hover, .list a.cta:focus-visible { background: var(--aubergine); color: #fff; }
+  .list a.cta:focus-visible { outline-color: #FFE38A; }
+  .list a.cta .tag { background: transparent; border-color: #fff; color: #fff; }
   .tag.solid { background: var(--aubergine); border-color: var(--aubergine); color: #fff; }
 
   /* Role and student cards */
@@ -199,7 +202,7 @@
     <div class="group">
       <h2>Feedback</h2>
       <ul class="list">
-        <li><a href="https://forms.cloud.microsoft/e/5RixaEvrkD" target="_blank" rel="noopener">Give feedback on the workshop <span class="tag">2 minutes</span></a></li>
+        <li><a class="cta" href="https://forms.cloud.microsoft/e/5RixaEvrkD" target="_blank" rel="noopener">Give feedback on the workshop <span class="tag">2 minutes</span></a></li>
       </ul>
     </div>
 
